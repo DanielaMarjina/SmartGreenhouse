@@ -10,19 +10,19 @@ DATA_FILE = (
 
 
 PLANT_REQUIREMENTS = {
-    "rosii": {
+    "tomatoes": {
         "temperature": (20, 28),
         "air_humidity": (50, 70),
         "soil_moisture": (40, 70),
         "light_intensity": (500, 900)
     },
-    "castraveti": {
+    "cucumbers": {
         "temperature": (22, 28),
         "air_humidity": (60, 85),
         "soil_moisture": (50, 80),
         "light_intensity": (400, 800)
     },
-    "salata": {
+    "lettuce": {
         "temperature": (15, 22),
         "air_humidity": (50, 70),
         "soil_moisture": (40, 70),
@@ -51,7 +51,7 @@ class Greenhouse:
         zones = self.data["zones"]
 
         if zone not in zones:
-            raise ValueError(f"Zona '{zone}' nu exista.")
+            raise ValueError(f"Zone '{zone}' does not exist.")
 
         return zones[zone]
 
@@ -97,10 +97,10 @@ class Greenhouse:
         zone_data = self.get_zone_info(zone)
 
         if device not in zone_data["devices"]:
-            raise ValueError(f"Dispozitivul '{device}' nu exista.")
+            raise ValueError(f"Device '{device}' does not exist.")
 
         if type(enabled) is not bool:
-            raise ValueError("Starea dispozitivului trebuie sa fie true sau false.")
+            raise ValueError("Device state must be true or false.")
 
         zone_data["devices"][device] = enabled
         self._save_data()
@@ -109,5 +109,5 @@ class Greenhouse:
             "zone": zone,
             "device": device,
             "enabled": enabled,
-            "message": "Starea dispozitivului a fost actualizata."
+            "message": "Device state updated successfully."
         }

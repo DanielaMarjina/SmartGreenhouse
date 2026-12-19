@@ -4,7 +4,7 @@ from pathlib import Path
 from mcp_server.greenhouse import PLANT_REQUIREMENTS
 
 
-POLICY_FILE = Path(__file__).resolve().parent / "politica.json"
+POLICY_FILE = Path(__file__).resolve().parent / "policy.json"
 
 
 class GreenhouseGuard:

@@ -1,0 +1,43 @@
+{
+  "zones": {
+    "rosii": {
+      "name": "Rosii",
+      "temperature": 30,
+      "air_humidity": 55,
+      "soil_moisture": 25,
+      "light_intensity": 750,
+      "devices": {
+        "irrigation": false,
+        "ventilation": false,
+        "heating": false,
+        "lighting": false
+      }
+    },
+    "castraveti": {
+      "name": "Castraveti",
+      "temperature": 24,
+      "air_humidity": 75,
+      "soil_moisture": 65,
+      "light_intensity": 650,
+      "devices": {
+        "irrigation": false,
+        "ventilation": false,
+        "heating": false,
+        "lighting": false
+      }
+    },
+    "salata": {
+      "name": "Salata",
+      "temperature": 19,
+      "air_humidity": 60,
+      "soil_moisture": 55,
+      "light_intensity": 500,
+      "devices": {
+        "irrigation": false,
+        "ventilation": false,
+        "heating": false,
+        "lighting": false
+      }
+    }
+  }
+}

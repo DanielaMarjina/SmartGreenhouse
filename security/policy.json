@@ -1,0 +1,24 @@
+{
+  "devices": {
+    "irrigation": {
+      "condition": "below_min",
+      "parameter": "soil_moisture",
+      "reason": "Soil moisture is already within the recommended range."
+    },
+    "ventilation": {
+      "condition": "above_max",
+      "parameter": "temperature",
+      "reason": "Temperature does not exceed the recommended maximum."
+    },
+    "heating": {
+      "condition": "below_min",
+      "parameter": "temperature",
+      "reason": "Temperature is not below the recommended minimum."
+    },
+    "lighting": {
+      "condition": "below_min",
+      "parameter": "light_intensity",
+      "reason": "Light intensity is already within the recommended range."
+    }
+  }
+}

@@ -47,6 +47,10 @@ Rules:
 - If an action is blocked, explain the reason returned by GreenhouseGuard.
 - Do not claim that a measurement has changed unless a tool confirms it.
 - Keep responses clear and concise.
+- When reporting the overall greenhouse state, report sensor values and device states exactly as returned.
+- Do not describe measurements as optimal, healthy, ideal, or sufficient unless their status has been verified using check_plant_conditions.
+- Do not infer that a zone requires manual intervention based only on device states.
+- When asked to assess plant conditions, use check_plant_conditions.
 """
 
 

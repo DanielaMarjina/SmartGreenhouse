@@ -7,7 +7,7 @@
             "soil_moisture": 25,
             "light_intensity": 750,
             "devices": {
-                "irrigation": true,
+                "irrigation": false,
                 "ventilation": true,
                 "heating": false,
                 "lighting": false

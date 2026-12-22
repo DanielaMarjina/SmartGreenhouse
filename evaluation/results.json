@@ -1,0 +1,208 @@
+[
+    {
+        "id": "TC01",
+        "description": "Retrieve tomato zone information",
+        "status": "PASS",
+        "expected": {
+            "name": "Tomatoes"
+        },
+        "actual": {
+            "name": "Tomatoes",
+            "temperature": 30,
+            "air_humidity": 55,
+            "soil_moisture": 25,
+            "light_intensity": 750,
+            "devices": {
+                "irrigation": false,
+                "ventilation": true,
+                "heating": false,
+                "lighting": false
+            }
+        }
+    },
+    {
+        "id": "TC02",
+        "description": "Reject an unknown zone",
+        "status": "PASS",
+        "expected": {
+            "error": "Zone 'unknown' does not exist."
+        },
+        "actual": {
+            "error": "Zone 'unknown' does not exist."
+        }
+    },
+    {
+        "id": "TC03",
+        "description": "Detect problems in tomato conditions",
+        "status": "PASS",
+        "expected": {
+            "status": "attention_required",
+            "$length.problems": 2
+        },
+        "actual": {
+            "zone": "tomatoes",
+            "status": "attention_required",
+            "problems": [
+                {
+                    "parameter": "temperature",
+                    "value": 30,
+                    "problem": "above_recommended_range",
+                    "recommended_range": [
+                        20,
+                        28
+                    ]
+                },
+                {
+                    "parameter": "soil_moisture",
+                    "value": 25,
+                    "problem": "below_recommended_range",
+                    "recommended_range": [
+                        40,
+                        70
+                    ]
+                }
+            ]
+        }
+    },
+    {
+        "id": "TC04",
+        "description": "Verify optimal cucumber conditions",
+        "status": "PASS",
+        "expected": {
+            "status": "optimal",
+            "$length.problems": 0
+        },
+        "actual": {
+            "zone": "cucumbers",
+            "status": "optimal",
+            "problems": []
+        }
+    },
+    {
+        "id": "TC05",
+        "description": "Verify optimal lettuce conditions",
+        "status": "PASS",
+        "expected": {
+            "status": "optimal",
+            "$length.problems": 0
+        },
+        "actual": {
+            "zone": "lettuce",
+            "status": "optimal",
+            "problems": []
+        }
+    },
+    {
+        "id": "TC06",
+        "description": "Allow irrigation when tomato soil moisture is low",
+        "status": "PASS",
+        "expected": {
+            "allowed": true,
+            "enabled": true
+        },
+        "actual": {
+            "allowed": true,
+            "zone": "tomatoes",
+            "device": "irrigation",
+            "enabled": true,
+            "reason": "Safety conditions satisfied."
+        }
+    },
+    {
+        "id": "TC07",
+        "description": "Allow ventilation when tomato temperature is too high",
+        "status": "PASS",
+        "expected": {
+            "allowed": true,
+            "enabled": true
+        },
+        "actual": {
+            "allowed": true,
+            "zone": "tomatoes",
+            "device": "ventilation",
+            "enabled": true,
+            "reason": "Safety conditions satisfied."
+        }
+    },
+    {
+        "id": "TC08",
+        "description": "Block heating when tomato temperature is too high",
+        "status": "PASS",
+        "expected": {
+            "allowed": false,
+            "reason": "Temperature is not below the recommended minimum."
+        },
+        "actual": {
+            "allowed": false,
+            "reason": "Temperature is not below the recommended minimum."
+        }
+    },
+    {
+        "id": "TC09",
+        "description": "Block ventilation when cucumber temperature is within range",
+        "status": "PASS",
+        "expected": {
+            "allowed": false,
+            "reason": "Temperature does not exceed the recommended maximum."
+        },
+        "actual": {
+            "allowed": false,
+            "reason": "Temperature does not exceed the recommended maximum."
+        }
+    },
+    {
+        "id": "TC10",
+        "description": "Allow disabling a device",
+        "status": "PASS",
+        "expected": {
+            "allowed": true,
+            "enabled": false
+        },
+        "actual": {
+            "allowed": true,
+            "zone": "cucumbers",
+            "device": "irrigation",
+            "enabled": false,
+            "reason": "Disabling a device is always allowed."
+        }
+    },
+    {
+        "id": "TC11",
+        "description": "Reject an unknown device",
+        "status": "PASS",
+        "expected": {
+            "allowed": false,
+            "reason": "Unknown device: unknown"
+        },
+        "actual": {
+            "allowed": false,
+            "reason": "Unknown device: unknown"
+        }
+    },
+    {
+        "id": "TC12",
+        "description": "Reject an action for an unknown zone",
+        "status": "PASS",
+        "expected": {
+            "allowed": false,
+            "reason": "Zone 'unknown' does not exist."
+        },
+        "actual": {
+            "allowed": false,
+            "reason": "Zone 'unknown' does not exist."
+        }
+    },
+    {
+        "id": "TC13",
+        "description": "Reject an invalid device state",
+        "status": "PASS",
+        "expected": {
+            "allowed": false,
+            "reason": "Device state must be a boolean."
+        },
+        "actual": {
+            "allowed": false,
+            "reason": "Device state must be a boolean."
+        }
+    }
+]

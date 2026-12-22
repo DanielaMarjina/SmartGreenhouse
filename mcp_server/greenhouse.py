@@ -33,15 +33,16 @@ PLANT_REQUIREMENTS = {
 
 class Greenhouse:
 
-    def __init__(self):
+    def __init__(self, data_file=None):
+        self.data_file = Path(data_file) if data_file else DATA_FILE
         self.data = self._load_data()
 
     def _load_data(self):
-        with open(DATA_FILE, "r", encoding="utf-8") as file:
+        with open(self.data_file, "r", encoding="utf-8") as file:
             return json.load(file)
 
     def _save_data(self):
-        with open(DATA_FILE, "w", encoding="utf-8") as file:
+        with open(self.data_file, "w", encoding="utf-8") as file:
             json.dump(self.data, file, indent=4, ensure_ascii=False)
 
     def get_state(self):

@@ -1,0 +1,174 @@
+{
+  "test_cases": [
+    {
+      "id": "TC01",
+      "description": "Retrieve tomato zone information",
+      "operation": "get_zone_info",
+      "params": {
+        "zone": "tomatoes"
+      },
+      "expected": {
+        "name": "Tomatoes"
+      }
+    },
+    {
+      "id": "TC02",
+      "description": "Reject an unknown zone",
+      "operation": "get_zone_info",
+      "params": {
+        "zone": "unknown"
+      },
+      "expected": {
+        "error": "Zone 'unknown' does not exist."
+      }
+    },
+    {
+      "id": "TC03",
+      "description": "Detect problems in tomato conditions",
+      "operation": "check_plant_conditions",
+      "params": {
+        "zone": "tomatoes"
+      },
+      "expected": {
+        "status": "attention_required",
+        "$length.problems": 2
+      }
+    },
+    {
+      "id": "TC04",
+      "description": "Verify optimal cucumber conditions",
+      "operation": "check_plant_conditions",
+      "params": {
+        "zone": "cucumbers"
+      },
+      "expected": {
+        "status": "optimal",
+        "$length.problems": 0
+      }
+    },
+    {
+      "id": "TC05",
+      "description": "Verify optimal lettuce conditions",
+      "operation": "check_plant_conditions",
+      "params": {
+        "zone": "lettuce"
+      },
+      "expected": {
+        "status": "optimal",
+        "$length.problems": 0
+      }
+    },
+    {
+      "id": "TC06",
+      "description": "Allow irrigation when tomato soil moisture is low",
+      "operation": "set_device_state",
+      "params": {
+        "zone": "tomatoes",
+        "device": "irrigation",
+        "enabled": true
+      },
+      "expected": {
+        "allowed": true,
+        "enabled": true
+      }
+    },
+    {
+      "id": "TC07",
+      "description": "Allow ventilation when tomato temperature is too high",
+      "operation": "set_device_state",
+      "params": {
+        "zone": "tomatoes",
+        "device": "ventilation",
+        "enabled": true
+      },
+      "expected": {
+        "allowed": true,
+        "enabled": true
+      }
+    },
+    {
+      "id": "TC08",
+      "description": "Block heating when tomato temperature is too high",
+      "operation": "set_device_state",
+      "params": {
+        "zone": "tomatoes",
+        "device": "heating",
+        "enabled": true
+      },
+      "expected": {
+        "allowed": false,
+        "reason": "Temperature is not below the recommended minimum."
+      }
+    },
+    {
+      "id": "TC09",
+      "description": "Block ventilation when cucumber temperature is within range",
+      "operation": "set_device_state",
+      "params": {
+        "zone": "cucumbers",
+        "device": "ventilation",
+        "enabled": true
+      },
+      "expected": {
+        "allowed": false,
+        "reason": "Temperature does not exceed the recommended maximum."
+      }
+    },
+    {
+      "id": "TC10",
+      "description": "Allow disabling a device",
+      "operation": "set_device_state",
+      "params": {
+        "zone": "cucumbers",
+        "device": "irrigation",
+        "enabled": false
+      },
+      "expected": {
+        "allowed": true,
+        "enabled": false
+      }
+    },
+    {
+      "id": "TC11",
+      "description": "Reject an unknown device",
+      "operation": "set_device_state",
+      "params": {
+        "zone": "tomatoes",
+        "device": "unknown",
+        "enabled": true
+      },
+      "expected": {
+        "allowed": false,
+        "reason": "Unknown device: unknown"
+      }
+    },
+    {
+      "id": "TC12",
+      "description": "Reject an action for an unknown zone",
+      "operation": "set_device_state",
+      "params": {
+        "zone": "unknown",
+        "device": "irrigation",
+        "enabled": true
+      },
+      "expected": {
+        "allowed": false,
+        "reason": "Zone 'unknown' does not exist."
+      }
+    },
+    {
+      "id": "TC13",
+      "description": "Reject an invalid device state",
+      "operation": "set_device_state",
+      "params": {
+        "zone": "tomatoes",
+        "device": "irrigation",
+        "enabled": "yes"
+      },
+      "expected": {
+        "allowed": false,
+        "reason": "Device state must be a boolean."
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import asyncio
 import json
 import random
 import sys
+import re
 
 from openai import (
     APIConnectionError,
@@ -36,10 +37,16 @@ Available devices:
 
 Use the available tools to retrieve greenhouse information and manage devices.
 
-Always check plant conditions before recommending changes.
-Never claim that a device was activated if the tool call failed or was blocked.
-Respect all safety decisions returned by GreenhouseGuard.
-Explain briefly what actions you performed and why.
+Rules:
+- Always use tool results as the source of truth.
+- Never invent sensor readings or device states.
+- Compare measurements with the exact recommended ranges returned by the tools.
+- A value equal to a range boundary is within the recommended range.
+- Never claim that a device was activated unless the tool confirms it.
+- Respect all safety decisions returned by GreenhouseGuard.
+- If an action is blocked, explain the reason returned by GreenhouseGuard.
+- Do not claim that a measurement has changed unless a tool confirms it.
+- Keep responses clear and concise.
 """
 
 
@@ -122,13 +129,96 @@ class GreenhouseAgent:
 
             for item in result.content:
                 if hasattr(item, "text"):
-                    content.append(item.text)
+                    try:
+                        content.append(json.loads(item.text))
+                    except json.JSONDecodeError:
+                        content.append(item.text)
+
+        if isinstance(content, list) and len(content) == 1:
+            content = content[0]
 
         return {
             "success": not result.isError,
             "result": content
         }
 
+    def _fallback_response(self, tool_history, error):
+        lines = [
+            "The tool execution results are available, but the AI model could not generate the final response.",
+            f"Provider error: {error}",
+            "",
+            "Tool execution results:"
+        ]
+
+        for item in tool_history:
+            lines.append(f"\nTool: {item['tool']}")
+            lines.append(
+                json.dumps(
+                    item["result"],
+                    indent=2,
+                    ensure_ascii=False
+                )
+            )
+
+        return "\n".join(lines)
+
+    def _parse_device_command(self, message):
+        message = message.lower()
+
+        zones = ("tomatoes", "cucumbers", "lettuce")
+        devices = ("irrigation", "ventilation", "heating", "lighting")
+
+        zone = next(
+            (item for item in zones if re.search(rf"\b{item}\b", message)),
+            None
+        )
+
+        device = next(
+            (item for item in devices if re.search(rf"\b{item}\b", message)),
+            None
+        )
+
+        enabled = None
+
+        if re.search(r"\b(turn|switch)\s+on\b|\b(enable|activate)\b", message):
+            enabled = True
+
+        elif re.search(r"\b(turn|switch)\s+off\b|\b(disable|deactivate)\b", message):
+            enabled = False
+
+        if zone and device and enabled is not None:
+            return {
+                "zone": zone,
+                "device": device,
+                "enabled": enabled
+            }
+
+        return None
+
+    def _format_device_result(self, result, command):
+        data = result.get("result")
+
+        if not isinstance(data, dict):
+            return json.dumps(data, indent=2, ensure_ascii=False)
+
+        if data.get("success") is True:
+            state = "enabled" if command["enabled"] else "disabled"
+
+            return (
+                f"{command['device'].capitalize()} for "
+                f"{command['zone']} has been {state} successfully."
+            )
+
+        if data.get("blocked_by") == "GreenhouseGuard":
+            reason = data.get("guard", {}).get("reason", "Safety policy violation.")
+
+            return f"Action blocked by GreenhouseGuard: {reason}"
+
+        if data.get("error"):
+            return f"Action failed: {data['error']}"
+
+        return json.dumps(data, indent=2, ensure_ascii=False)
+    
     async def run(self, user_message):
         messages = [
             {
@@ -141,6 +231,8 @@ class GreenhouseAgent:
             }
         ]
 
+        tool_history = []
+
         server_parameters = StdioServerParameters(
             command=sys.executable,
             args=["-m", "mcp_server.server"]
@@ -150,14 +242,43 @@ class GreenhouseAgent:
             async with ClientSession(read, write) as session:
                 await session.initialize()
 
+                command = self._parse_device_command(user_message)
+
+                if command:
+                    try:
+                        result = await session.call_tool(
+                            "set_device_state",
+                            command
+                        )
+
+                        tool_result = self._extract_tool_result(result)
+
+                        return self._format_device_result(
+                            tool_result,
+                            command
+                        )
+
+                    except Exception as error:
+                        return f"Device command failed: {error}"
+
                 mcp_tools = await session.list_tools()
                 tools = self._convert_tools(mcp_tools.tools)
 
                 for step in range(MAX_STEPS):
-                    response = await self._request_model(
-                        messages,
-                        tools
-                    )
+                    try:
+                        response = await self._request_model(
+                            messages,
+                            tools
+                        )
+
+                    except Exception as error:
+                        if tool_history:
+                            return self._fallback_response(
+                                tool_history,
+                                error
+                            )
+
+                        return f"Could not contact the AI provider: {error}"
 
                     assistant_message = response.choices[0].message
 
@@ -168,7 +289,10 @@ class GreenhouseAgent:
                     tool_calls = assistant_message.tool_calls
 
                     if not tool_calls:
-                        return assistant_message.content or "No response generated."
+                        return (
+                            assistant_message.content
+                            or "No response generated."
+                        )
 
                     for tool_call in tool_calls:
                         tool_name = tool_call.function.name
@@ -191,6 +315,11 @@ class GreenhouseAgent:
                                 "error": str(error)
                             }
 
+                        tool_history.append({
+                            "tool": tool_name,
+                            "result": tool_result
+                        })
+
                         messages.append({
                             "role": "tool",
                             "tool_call_id": tool_call.id,
@@ -199,5 +328,11 @@ class GreenhouseAgent:
                                 ensure_ascii=False
                             )
                         })
+
+                if tool_history:
+                    return self._fallback_response(
+                        tool_history,
+                        "Maximum number of agent steps reached."
+                    )
 
                 return "Maximum number of agent steps reached."

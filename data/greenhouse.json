@@ -8,7 +8,7 @@
             "light_intensity": 750,
             "devices": {
                 "irrigation": true,
-                "ventilation": false,
+                "ventilation": true,
                 "heating": false,
                 "lighting": false
             }

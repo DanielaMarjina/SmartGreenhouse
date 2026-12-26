@@ -46,11 +46,23 @@ Rules:
 - Respect all safety decisions returned by GreenhouseGuard.
 - If an action is blocked, explain the reason returned by GreenhouseGuard.
 - Do not claim that a measurement has changed unless a tool confirms it.
-- Keep responses clear and concise.
+- Keep responses very concise and direct.
+- Answer only what the user asks.
+- Avoid unnecessary explanations, recommendations, and conclusions.
+- Do not repeat information that is not relevant to the question.
+- Never invent information that is not supported by tool results.
+- Do not mention GreenhouseGuard unless it was actually involved.
+- Never invent measurement units.
 - When reporting the overall greenhouse state, report sensor values and device states exactly as returned.
 - Do not describe measurements as optimal, healthy, ideal, or sufficient unless their status has been verified using check_plant_conditions.
 - Do not infer that a zone requires manual intervention based only on device states.
 - When asked to assess plant conditions, use check_plant_conditions.
+- Never claim that manual intervention is or is not required unless a tool explicitly confirms it.
+- Never claim that device activation is required or unnecessary based only on sensor readings.
+- Never mention GreenhouseGuard unless set_device_state was called and returned a guard result.
+- Never invent measurement units. Use only units explicitly provided by the tools.
+- When a tool returns status "attention_required", clearly state that the zone requires attention.
+- Report only information supported by the tool results.
 """
 
 
@@ -198,6 +210,25 @@ class GreenhouseAgent:
             }
 
         return None
+    
+    def _is_condition_question(self, message):
+        keywords = (
+            "condition",
+            "conditions",
+            "optimal",
+            "healthy",
+            "health",
+            "problem",
+            "problems",
+            "temperature",
+            "humidity",
+            "moisture",
+            "light"
+        )
+
+        message = message.lower()
+
+        return any(keyword in message for keyword in keywords)
 
     def _format_device_result(self, result, command):
         data = result.get("result")
@@ -266,7 +297,16 @@ class GreenhouseAgent:
                         return f"Device command failed: {error}"
 
                 mcp_tools = await session.list_tools()
-                tools = self._convert_tools(mcp_tools.tools)
+
+                if self._is_condition_question(user_message):
+                    selected_tools = [
+                        tool for tool in mcp_tools.tools
+                        if tool.name == "check_plant_conditions"
+                    ]
+                else:
+                    selected_tools = mcp_tools.tools
+
+                tools = self._convert_tools(selected_tools)
 
                 for step in range(MAX_STEPS):
                     try:
@@ -312,6 +352,11 @@ class GreenhouseAgent:
                             )
 
                             tool_result = self._extract_tool_result(result)
+                        except Exception as error:
+                            tool_result = {
+                                "success": False,
+                                "error": str(error)
+                            }
 
                         except Exception as error:
                             tool_result = {

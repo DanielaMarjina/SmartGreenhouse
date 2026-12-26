@@ -6,8 +6,6 @@ from pathlib import Path
 from mcp_server.greenhouse import Greenhouse, DATA_FILE
 from security.guard import GreenhouseGuard
 
-
-PROJECT_DIR = Path(__file__).resolve().parent.parent
 TEST_CASES_FILE = Path(__file__).resolve().parent / "test_cases.json"
 RESULTS_FILE = Path(__file__).resolve().parent / "results.json"
 

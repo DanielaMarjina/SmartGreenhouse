@@ -1,32 +1,32 @@
 # SmartGreenhouse
 
-SmartGreenhouse is an AI-powered assistant for managing a simulated greenhouse. It uses an LLM connected through an OpenAI-compatible API, an MCP server with four tools, and a safety component that validates device operations before execution.
+SmartGreenhouse este un asistent bazat pe inteligență artificială, destinat gestionării unei sere simulate. Aplicația folosește un model lingvistic (LLM) conectat printr-un API compatibil OpenAI, un server MCP cu patru instrumente și o componentă de siguranță care verifică operațiile asupra dispozitivelor înainte de executare.
 
-The application supports three growing zones: tomatoes, cucumbers, and lettuce.
+Aplicația suportă trei zone de cultivare: tomate, castraveți și salată verde.
 
-## Features
+## Funcționalități
 
-- Retrieve greenhouse and zone information.
-- Check plant conditions against recommended environmental ranges.
-- Identify environmental problems that require attention.
-- Control irrigation, ventilation, heating, and lighting.
-- Validate device activation using configurable safety rules.
-- Support two LLM providers: Google Gemini and Ollama.
-- Retry temporary provider errors using exponential backoff.
-- Evaluate greenhouse operations and safety rules using automated test cases.
+- Obținerea informațiilor despre starea generală a serei și despre fiecare zonă.
+- Verificarea condițiilor de mediu în raport cu intervalele recomandate pentru plante.
+- Identificarea problemelor legate de parametrii de mediu.
+- Controlul sistemelor de irigare, ventilație, încălzire și iluminare.
+- Validarea activării dispozitivelor folosind reguli de siguranță configurabile.
+- Suport pentru doi furnizori LLM: Google Gemini și Ollama.
+- Reîncercarea solicitărilor în cazul erorilor temporare ale furnizorului, folosind backoff exponențial.
+- Evaluarea funcționalităților și a regulilor de siguranță prin teste automate.
 
-## Architecture
+## Arhitectură
 
-The application consists of four main components:
+Aplicația este alcătuită din patru componente principale:
 
-1. **CLI Interface (`chat.py`)** – receives user messages and displays assistant responses.
-2. **AI Agent (`agent.py`)** – coordinates the interaction between the LLM and MCP server, selects available tools based on the user's request, handles tool calls, and limits execution to a maximum number of steps.
-3. **MCP Server (`mcp_server/`)** – exposes greenhouse operations through MCP tools.
-4. **GreenhouseGuard (`security/`)** – validates device operations according to safety policies before allowing activation.
+1. **Interfața CLI (`chat.py`)**: primește mesajele utilizatorului și afișează răspunsurile asistentului.
+2. **Agentul AI (`agent.py`)**: gestionează comunicarea dintre modelul lingvistic și serverul MCP, selectează instrumentele disponibile în funcție de solicitarea utilizatorului, gestionează apelurile acestora și limitează execuția la un număr maxim de pași.
+3. **Serverul MCP (`mcp_server/`)**: pune la dispoziție operațiile de gestionare a serei prin intermediul instrumentelor MCP.
+4. **GreenhouseGuard (`security/`)**: verifică operațiile asupra dispozitivelor conform regulilor de siguranță înainte de a permite activarea acestora.
 
-The `Greenhouse` class manages greenhouse data, checks plant conditions, and updates device states. Data is stored in `data/greenhouse.json`.
+Clasa `Greenhouse` gestionează datele serei, verifică parametrii de mediu și actualizează starea dispozitivelor. Datele sunt stocate în `data/greenhouse.json`.
 
-## Project Structure
+## Structura proiectului
 
 ```text
 SmartGreenhouse/
@@ -53,45 +53,45 @@ SmartGreenhouse/
     └── policy.json
 ```
 
-## Technologies
+## Tehnologii utilizate
 
 - Python
 - Model Context Protocol (MCP)
-- OpenAI-compatible API
+- API compatibil OpenAI
 - Google Gemini
 - Ollama
 - JSON
 - python-dotenv
 
-## Installation
+## Instalare
 
-### 1. Create a virtual environment
+### 1. Crearea mediului virtual
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it on Windows PowerShell:
+Activarea acestuia în Windows PowerShell:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-### 2. Install dependencies
+### 2. Instalarea dependențelor
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Configure environment variables
+### 3. Configurarea variabilelor de mediu
 
-Create a `.env` file by copying `.env.example`:
+Creează fișierul `.env` prin copierea fișierului `.env.example`:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Configure the desired LLM provider.
+Configurează furnizorul LLM dorit.
 
 **Google Gemini:**
 
@@ -101,7 +101,7 @@ GEMINI_API_KEY=your_api_key
 GEMINI_MODEL=gemini-helium
 ```
 
-A valid Gemini API key is required.
+Este necesară o cheie API Gemini validă.
 
 **Ollama:**
 
@@ -111,173 +111,173 @@ OLLAMA_BASE_URL=http://localhost:11434/v1
 OLLAMA_MODEL=qwen3:1.7b
 ```
 
-Install the model if it is not already available:
+Instalează modelul dacă nu este deja disponibil:
 
 ```bash
 ollama pull qwen3:1.7b
 ```
 
-Make sure the Ollama service is running before starting the application.
+Asigură-te că serviciul Ollama este pornit înainte de lansarea aplicației.
 
-The provider can be changed by updating `LLM_PROVIDER` in `.env`.
+Furnizorul poate fi schimbat prin modificarea variabilei `LLM_PROVIDER` din fișierul `.env`.
 
-## Running the Application
+## Rularea aplicației
 
-From the project root, with the virtual environment activated:
+Din directorul principal al proiectului, cu mediul virtual activat, execută:
 
 ```bash
 python chat.py
 ```
 
-The assistant accepts messages until the user enters `exit` or `quit`.
+Asistentul primește mesaje până când utilizatorul introduce `exit` sau `quit`.
 
-### Example Interactions
+### Exemple de interacțiuni
 
-**Check plant conditions:**
+**Verificarea condițiilor plantelor:**
 
 ```text
 Are the tomato growing conditions optimal?
 ```
 
-The assistant checks the tomato zone using the `check_plant_conditions` tool.
+Asistentul verifică zona tomatelor folosind instrumentul `check_plant_conditions`.
 
-**Retrieve zone information:**
+**Obținerea informațiilor despre o zonă:**
 
 ```text
 Show me the information about the cucumber zone.
 ```
 
-**Control a device:**
+**Controlul unui dispozitiv:**
 
 ```text
 Turn on irrigation for tomatoes.
 ```
 
-The requested operation is validated by `GreenhouseGuard` before the device state is updated.
+Operația solicitată este verificată de `GreenhouseGuard` înainte ca starea dispozitivului să fie modificată.
 
-**Attempt an unsafe operation:**
+**Încercarea unei operații care nu respectă regulile de siguranță:**
 
 ```text
 Turn on heating for tomatoes.
 ```
 
-If the safety conditions are not satisfied, the operation is blocked and the assistant reports the reason.
+Dacă regulile de siguranță nu permit activarea, operația este blocată, iar asistentul explică motivul.
 
-## MCP Server
+## Serverul MCP
 
-The MCP server exposes four tools:
+Serverul MCP pune la dispoziție patru instrumente:
 
-| Tool                     | Description                                                  |
-| ------------------------ | ------------------------------------------------------------ |
-| `get_greenhouse_state`   | Retrieves the complete greenhouse state.                     |
-| `get_zone_info`          | Retrieves information about a specific growing zone.         |
-| `check_plant_conditions` | Compares environmental measurements with recommended ranges. |
-| `set_device_state`       | Changes a device state after safety validation.              |
+| Instrument               | Descriere                                                                |
+| ------------------------ | ------------------------------------------------------------------------ |
+| `get_greenhouse_state`   | Returnează starea completă a serei.                                      |
+| `get_zone_info`          | Returnează informații despre o anumită zonă de cultivare.                |
+| `check_plant_conditions` | Compară valorile parametrilor de mediu cu intervalele recomandate.       |
+| `set_device_state`       | Modifică starea unui dispozitiv după verificarea regulilor de siguranță. |
 
-The server uses the standard input/output (stdio) transport and is launched by the agent as a separate process.
+Serverul folosește transportul standard de intrare și ieșire (stdio) și este pornit de agent ca proces separat.
 
-### Testing with MCP Inspector
+### Testarea cu MCP Inspector
 
-The MCP server can be tested independently using MCP Inspector.
+Serverul MCP poate fi testat separat folosind MCP Inspector.
 
-Start the Inspector:
+Pornește Inspector cu următoarea comandă:
 
 ```bash
 npx -y @modelcontextprotocol/inspector
 ```
 
-Configure the connection using:
+Configurează conexiunea folosind:
 
 - Command: `python`
 - Arguments: `-m mcp_server.server`
 
-Run it from the project root with the virtual environment activated. The available tools can then be inspected and executed independently of the AI agent.
+Rulează comanda din directorul principal al proiectului, cu mediul virtual activat. Instrumentele disponibile pot fi apoi inspectate și executate independent de agentul AI.
 
-## Safety Component
+## Componenta de siguranță
 
-`GreenhouseGuard` is the main safety component of the application.
+`GreenhouseGuard` este componenta principală de siguranță a aplicației.
 
-It checks whether a device activation is permitted based on the current environmental measurements and the recommended ranges for the selected plant.
+Aceasta verifică dacă activarea unui dispozitiv este permisă, în funcție de valorile actuale ale parametrilor de mediu și de intervalele recomandate pentru planta selectată.
 
-The rules are defined in `security/policy.json`.
+Regulile sunt definite în `security/policy.json`.
 
-Examples:
+Exemple:
 
-- Irrigation is allowed when soil moisture is below the recommended minimum.
-- Ventilation is allowed when temperature exceeds the recommended maximum.
-- Heating is allowed when temperature is below the recommended minimum.
-- Lighting is allowed when light intensity is below the recommended minimum.
-- Disabling a device is always allowed.
+- Irigarea este permisă atunci când umiditatea solului este sub limita minimă recomandată.
+- Ventilația este permisă atunci când temperatura depășește limita maximă recomandată.
+- Încălzirea este permisă atunci când temperatura este sub limita minimă recomandată.
+- Iluminarea este permisă atunci când intensitatea luminii este sub limita minimă recomandată.
+- Dezactivarea unui dispozitiv este întotdeauna permisă.
 
-If an activation does not satisfy the safety conditions, the operation is blocked and a reason is returned.
+Dacă o activare nu respectă condițiile de siguranță, operația este blocată și este returnat motivul blocării.
 
-## Evaluation
+## Evaluare
 
-The project includes an automated evaluation set containing 13 test cases.
+Proiectul include un set de evaluare automată format din 13 cazuri de testare.
 
-The tests verify:
+Testele verifică:
 
-- Retrieving information for existing zones.
-- Handling unknown zones.
-- Detecting environmental problems.
-- Identifying optimal growing conditions.
-- Allowing or blocking device activation.
-- Allowing devices to be disabled.
-- Rejecting invalid devices and device states.
+- Obținerea informațiilor despre zonele existente.
+- Gestionarea zonelor necunoscute.
+- Identificarea problemelor legate de parametrii de mediu.
+- Verificarea condițiilor optime de cultivare.
+- Permiterea sau blocarea activării dispozitivelor.
+- Permiterea dezactivării dispozitivelor.
+- Respingerea dispozitivelor și a stărilor invalide.
 
-Run the evaluation from the project root:
+Pentru rularea testelor, execută din directorul principal al proiectului:
 
 ```bash
 python -m evaluation.evaluation
 ```
 
-### Evaluation Results
+### Rezultatele evaluării
 
-| Test ID | Test case                                          | Result |
-| ------- | -------------------------------------------------- | ------ |
-| TC01    | Retrieve tomato zone information                   | PASS   |
-| TC02    | Reject an unknown zone                             | PASS   |
-| TC03    | Detect problems in tomato conditions               | PASS   |
-| TC04    | Verify optimal cucumber conditions                 | PASS   |
-| TC05    | Verify optimal lettuce conditions                  | PASS   |
-| TC06    | Allow irrigation when soil moisture is low         | PASS   |
-| TC07    | Allow ventilation when temperature is high         | PASS   |
-| TC08    | Block heating when temperature is high             | PASS   |
-| TC09    | Block ventilation when temperature is within range | PASS   |
-| TC10    | Allow disabling a device                           | PASS   |
-| TC11    | Reject an unknown device                           | PASS   |
-| TC12    | Reject an action for an unknown zone               | PASS   |
-| TC13    | Reject an invalid device state                     | PASS   |
+| ID test | Caz de testare                                                         | Rezultat |
+| ------- | ---------------------------------------------------------------------- | -------- |
+| TC01    | Obținerea informațiilor despre zona tomatelor                          | PASS     |
+| TC02    | Respingerea unei zone necunoscute                                      | PASS     |
+| TC03    | Identificarea problemelor din zona tomatelor                           | PASS     |
+| TC04    | Verificarea condițiilor optime pentru castraveți                       | PASS     |
+| TC05    | Verificarea condițiilor optime pentru salată verde                     | PASS     |
+| TC06    | Permiterea irigării când umiditatea solului este scăzută               | PASS     |
+| TC07    | Permiterea ventilației când temperatura este ridicată                  | PASS     |
+| TC08    | Blocarea încălzirii când temperatura este ridicată                     | PASS     |
+| TC09    | Blocarea ventilației când temperatura se află în intervalul recomandat | PASS     |
+| TC10    | Permiterea dezactivării unui dispozitiv                                | PASS     |
+| TC11    | Respingerea unui dispozitiv necunoscut                                 | PASS     |
+| TC12    | Respingerea unei acțiuni pentru o zonă necunoscută                     | PASS     |
+| TC13    | Respingerea unei stări invalide a dispozitivului                       | PASS     |
 
-**Final results:**
+**Rezultate finale:**
 
-- Total tests: 13
-- Passed: 13
-- Failed: 0
-- Success rate: 100%
+- Număr total de teste: 13
+- Teste trecute: 13
+- Teste eșuate: 0
+- Rata de succes: 100%
 
-Detailed results are saved in `evaluation/results.json`.
+Rezultatele detaliate sunt salvate în `evaluation/results.json`.
 
-The automated evaluation directly tests the greenhouse management and safety components. It does not measure LLM response quality or the correctness of model-selected tool calls.
+Evaluarea automată verifică direct logica de gestionare a serei și componenta de siguranță. Aceasta nu măsoară calitatea răspunsurilor generate de LLM și nici corectitudinea selecției instrumentelor de către model.
 
-## Limitations
+## Limitări
 
-- The greenhouse is simulated. No physical sensors or devices are connected.
-- Environmental measurements are stored in a JSON file and are not collected from real sensors.
-- `light_intensity` is represented by a numerical value without a specified physical unit.
-- Gemini availability depends on API access and the provider's usage limits.
-- Ollama requires a locally installed model and a running service.
+- Sera este simulată. Nu sunt conectate senzori sau dispozitive fizice.
+- Valorile parametrilor de mediu sunt stocate într-un fișier JSON și nu provin de la senzori reali.
+- `light_intensity` este reprezentată printr-o valoare numerică fără o unitate fizică specificată.
+- Disponibilitatea Gemini depinde de accesul la API și de limitele de utilizare impuse de furnizor.
+- Utilizarea Ollama necesită instalarea locală a unui model și pornirea serviciului.
 
-## Configuration and Data
+## Configurare și date
 
-The main configuration files are:
+Fișierele principale de configurare sunt:
 
-- `.env` – provider selection and API configuration.
-- `.env.example` – example environment configuration without API credentials.
-- `data/greenhouse.json` – greenhouse measurements and device states.
-- `security/policy.json` – device safety policies.
-- `evaluation/test_cases.json` – automated evaluation cases.
+- `.env`: selectarea furnizorului și configurarea API-ului.
+- `.env.example`: exemplu de configurare a mediului, fără date de autentificare.
+- `data/greenhouse.json`: valorile parametrilor de mediu și stările dispozitivelor.
+- `security/policy.json`: regulile de siguranță pentru dispozitive.
+- `evaluation/test_cases.json`: cazurile de testare pentru evaluarea automată.
 
-Device state changes are saved to `data/greenhouse.json`.
+Modificările stării dispozitivelor sunt salvate în `data/greenhouse.json`.
 
-The application is designed as a simulation and does not control real greenhouse equipment.
+Aplicația este concepută ca o simulare și nu controlează echipamente reale pentru sere.

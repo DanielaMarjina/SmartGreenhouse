@@ -1,0 +1,5 @@
+Show me the current greenhouse state
+
+Are the tomatoes' growing conditions optimal?
+
+Turn on heating for tomatoes
